@@ -487,8 +487,11 @@ $daangnFetchScript = {
             if ($i1 -lt 0) { continue }
             $i1 += 24
             $i2 = $h.IndexOf(";__remixContext.p", $i1)
+            if ($i2 -lt 0) { $i2 = $h.IndexOf(";</script>", $i1) }
+            if ($i2 -lt 0) { $i2 = $h.IndexOf("</script>", $i1) }
             if ($i2 -lt 0) { continue }
-            $obj = ($h.Substring($i1, $i2 - $i1)) | ConvertFrom-Json
+            $jsonRaw = ($h.Substring($i1, $i2 - $i1)).TrimEnd(';', ' ', "`r", "`n")
+            $obj = $jsonRaw | ConvertFrom-Json
             return @($obj.state.loaderData.'routes/_buy-sell-shell'.buySellArticles)
         } catch {
             if ($attempt -eq 2) { return @() }
