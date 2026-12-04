@@ -49,8 +49,14 @@ $filesToUpload = @(
     "snapshots/passo_used_$($TodayDate).json",
     "snapshots/passo_used_latest.json",
     "snapshots/batumae_$($TodayDate).json",
-    "snapshots/batumae_latest.json"
+    "snapshots/batumae_latest.json",
+    "report_4x3/weekly_report_latest.html",
+    "report_4x3/pptxgen.bundle.js",
+    "report_4x3/build_weekly_editable_html.ps1"
 )
+foreach ($wfHtml in @(Get-ChildItem -Path (Join-Path $WorkDir "report_4x3") -Filter "직거래_바이크_위클리_보고서_4x3_*.html" -File -ErrorAction SilentlyContinue)) {
+    $filesToUpload += "report_4x3/$($wfHtml.Name)"
+}
 
 $treeItems = New-Object System.Collections.Generic.List[object]
 foreach ($relPath in $filesToUpload) {

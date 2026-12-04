@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중고차 직거래 & 바이크 위클리 경쟁사 트래킹 보고서 (261127)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script src="./pptxgen.bundle.js"></script>
+  <script>
+    if (typeof PptxGenJS === 'undefined') {
+      document.write('<scr' + 'ipt src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"><\/scr' + 'ipt>');
+    }
+  </script>
+  <style>
+    :root {
+      --purple: #432078;
+      --kcar-red: #B70F28;
+      --black: #111113;
+      --charcoal: #27272A;
+      --dark-bar: #52525B;
+      --gray-text: #6B7280;
+      --prior-line: #9CA3AF;
+      --muted: #82868E;
+      --card-gray: #F4F4F6;
+      --bar-light: #DCDCE1;
+      --line: #E5E7EB;
+      --line-head: #D1D5DB;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Pretendard Variable', 'Pretendard', '맑은 고딕', sans-serif;
+      background: #27272A;
+      color: var(--black);
+      padding: 76px 16px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .toolbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 999;
+      background: #18181B;
+      border-bottom: 1px solid #3F3F46;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .toolbar-inner {
+      width: 1024px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tb-left { display: flex; align-items: center; gap: 10px; }
+    .tb-badge {
+      background: #432078;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .toolbar-title { font-size: 13.5px; font-weight: 700; color: #F4F4F6; }
+    .save-status {
+      font-size: 11.5px;
+      color: #A1A1AA;
+      background: #27272A;
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+    .tb-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      border: 1px solid #52525B;
+      background: #27272A;
+      color: #F4F4F6;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .btn:hover { background: #3F3F46; }
+    .btn-ppt {
+      background: #B70F28;
+      border-color: #B70F28;
+      color: #FFFFFF;
+      padding: 7px 16px;
+      font-size: 12.5px;
+      box-shadow: 0 2px 10px rgba(183, 15, 40, 0.45);
+    }
+    .btn-ppt:hover { background: #9D0A2E; }
+
+    body.edit-guide [contenteditable="true"] {
+      border-radius: 3px;
+      transition: background 0.12s, outline 0.12s;
+    }
+    body.edit-guide [contenteditable="true"]:hover {
+      outline: 1px dashed rgba(67, 32, 120, 0.45);
+      background: rgba(67, 32, 120, 0.03);
+      cursor: text;
+    }
+    [contenteditable="true"]:focus {
+      outline: 2px solid #432078 !important;
+      background: #FAF5FF !important;
+      color: inherit;
+    }
+    .prop-seg[contenteditable="true"]:focus {
+      background: rgba(0, 0, 0, 0.25) !important;
+      outline: 2px solid #FBBF24 !important;
+    }
+
+    .slide {
+      width: 1024px;
+      height: 768px;
+      background: #FFFFFF;
+      padding: 26px 51px 24px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .top-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .eyebrow { color: var(--purple); }
+    .brand-tag { color: var(--gray-text); }
+    .brand-tag strong { color: var(--kcar-red); margin-right: 4px; font-weight: 800; }
+
+    .header-area { display: flex; flex-direction: column; gap: 6px; margin-top: -6px; }
+    .slide-title { font-size: 29px; font-weight: 800; color: var(--black); letter-spacing: -0.03em; }
+    .slide-sub { font-size: 15.2px; font-weight: 700; color: var(--charcoal); letter-spacing: -0.02em; }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: 444px 1fr;
+      gap: 40px;
+      align-items: stretch;
+    }
+    .hero-card {
+      background: var(--card-gray);
+      border-left: 5px solid var(--purple);
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+    .hero-label { font-size: 14px; font-weight: 800; color: var(--black); }
+    .hero-num { font-size: 45px; font-weight: 800; color: var(--purple); line-height: 1.08; letter-spacing: -0.03em; }
+    .hero-sub { font-size: 14px; font-weight: 700; color: var(--black); }
+    .hero-cap { font-size: 12px; color: var(--gray-text); }
+
+    .side-kpis { display: flex; flex-direction: column; justify-content: space-between; }
+    .side-kpi { display: flex; flex-direction: column; gap: 2px; }
+    .side-label { font-size: 12.8px; color: var(--gray-text); font-weight: 600; }
+    .side-num { font-size: 29px; font-weight: 800; color: var(--black); letter-spacing: -0.025em; }
+    .side-cap { font-size: 12.2px; color: var(--gray-text); }
+    .side-divider { height: 1px; background: var(--line); margin: 8px 0; }
+
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      font-size: 13.6px;
+    }
+    table.clean-table th, table.clean-table td {
+      padding: 10px 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    table.clean-table.bike th, table.clean-table.bike td { padding: 8.5px 8px; }
+    table.clean-table th {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gray-text);
+      border-bottom: 1.5px solid var(--line-head);
+    }
+    table.clean-table th:first-child, table.clean-table td:first-child { text-align: left; padding-left: 10px; font-weight: 700; }
+    table.clean-table th:last-child, table.clean-table td:last-child { padding-right: 10px; }
+    table.clean-table tr.hl-row td { background: var(--card-gray); font-weight: 800; }
+    .num-bold { font-weight: 800; color: var(--black); }
+    .purple { font-weight: 800; color: var(--purple); }
+
+    .bar-block { display: flex; flex-direction: column; gap: 6px; }
+    .bar-caption { font-size: 12px; color: var(--gray-text); font-weight: 500; }
+    .prop-bar { display: flex; width: 100%; height: 31px; font-size: 12.8px; font-weight: 700; }
+    .prop-seg { display: flex; align-items: center; justify-content: center; }
+
+    .chart-legend {
+      display: flex;
+      justify-content: flex-end;
+      gap: 16px;
+      font-size: 11.5px;
+      margin-bottom: -8px;
+      color: var(--gray-text);
+    }
+    .lg-line { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; }
+    .trend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 24px;
+    }
+    .trend-card {
+      background: var(--card-gray);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .trend-card.focal { border-left: 5px solid var(--purple); }
+    .tc-head { display: flex; justify-content: space-between; align-items: center; }
+    .tc-name { font-size: 14.5px; font-weight: 800; color: var(--black); }
+    .tc-wow { font-size: 13.8px; font-weight: 800; color: var(--purple); }
+    .tc-wow.neg { color: var(--dark-bar); }
+    .tc-plot {
+      background: #fff;
+      border: 1px solid var(--line);
+      height: 136px;
+      width: 100%;
+    }
+    .tc-foot { font-size: 11.4px; color: var(--charcoal); letter-spacing: -0.02em; }
+
+    .summary-strip { font-size: 12.5px; font-weight: 700; color: var(--charcoal); }
+
+    .takeaway-pill {
+      background: var(--card-gray);
+      border-radius: 8px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14.2px;
+      font-weight: 800;
+      color: var(--purple);
+      letter-spacing: -0.02em;
+      padding: 0 14px;
+      text-align: center;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.8px;
+      color: var(--muted);
+    }
+    .page-num { font-size: 11.5px; color: var(--gray-text); font-weight: 600; }
+
+    @media print {
+      @page { size: 254mm 190.5mm; margin: 0; }
+      body { background: #fff; padding: 0; gap: 0; }
+      .toolbar { display: none !important; }
+      [contenteditable="true"] { outline: none !important; background: transparent !important; }
+      .slide { width: 254mm; height: 190.5mm; box-shadow: none; page-break-after: always; }
+    }
+  </style>
+</head>
+<body class="edit-guide" data-report-id="weekly_261127">
+
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="tb-left">
+        <span class="tb-badge">직접 편집 모드</span>
+        <span class="toolbar-title">클릭하여 문구·숫자 수정 후 우측 버튼으로 PPT 저장 (11월 4주 · 11-27 마감)</span>
+        <span class="save-status" id="saveStatus">자동 임시저장 대기</span>
+      </div>
+      <div class="tb-actions">
+        <button type="button" class="btn" onclick="resetEdits()">🔄 원본 초기화</button>
+        <button type="button" class="btn" onclick="downloadEditedHtml()">💾 수정 HTML 저장</button>
+        <button type="button" class="btn" onclick="window.print()">🖨️ PDF 인쇄</button>
+        <button type="button" class="btn btn-ppt" id="btnExportPpt" onclick="exportToPptx()">📥 PPT(.pptx)로 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 1 -->
+  <section class="slide" id="slide1">
+    <div class="top-meta-row">
+      <span class="eyebrow" contenteditable="true" spellcheck="false" data-key="s1_eyebrow">중고차 직거래 위클리  |  주간 실적 요약</span>
+      <span class="brand-tag" contenteditable="true" spellcheck="false" data-key="s1_brand"><strong>K Car</strong> 위클리 경쟁사 트래킹 (11월 4주)</span>
+    </div>
+    <div class="header-area">
+      <h1 class="slide-title" contenteditable="true" spellcheck="false" data-key="s1_title">직거래 금주 4.31만 대, 케이카는 전주 대비 6.6% 증가</h1>
+      <p class="slide-sub" contenteditable="true" spellcheck="false" data-key="s1_sub">당근이 소폭 조정(-1.0%)된 가운데 케이카(372대)와 엔카 개인(+1.3%)은 매물이 늘었습니다.</p>
+    </div>
+    <div class="kpi-row">
+      <div class="hero-card">
+        <div class="hero-label" contenteditable="true" spellcheck="false" data-key="s1_h_lbl">케이카 안심직거래 금주말 재고 (11-27)</div>
+        <div class="hero-num" contenteditable="true" spellcheck="false" data-key="s1_h_num">372대</div>
+        <div class="hero-sub" contenteditable="true" spellcheck="false" data-key="s1_h_sub">전주말 대비 +6.6% (+23대)</div>
+        <div class="hero-cap" contenteditable="true" spellcheck="false" data-key="s1_h_cap">전주 349대 → 금주 372대  ·  금주 신규 38건 / 판매 15건</div>
+      </div>
+      <div class="side-kpis">
+        <div class="side-kpi">
+          <div class="side-label" contenteditable="true" spellcheck="false" data-key="s1_k1_lbl">4대 플랫폼 합산 재고 (11-27)</div>
+          <div class="side-num" contenteditable="true" spellcheck="false" data-key="s1_k1_num">43,091대</div>
+          <div class="side-cap" contenteditable="true" spellcheck="false" data-key="s1_k1_cap">전주말(43,439대) 대비 -0.8% (-348대)</div>
+        </div>
+        <div class="side-divider"></div>
+        <div class="side-kpi">
+          <div class="side-label" contenteditable="true" spellcheck="false" data-key="s1_k2_lbl">금주 4개사 합산 판매량 (11-21~11-27)</div>
+          <div class="side-num" contenteditable="true" spellcheck="false" data-key="s1_k2_num">3,497대</div>
+          <div class="side-cap" contenteditable="true" spellcheck="false" data-key="s1_k2_cap">당근 3,098 · 엔카 363 · KB 21 · 케이카 15</div>
+        </div>
+      </div>
+    </div>
+    <table class="clean-table" id="tableS1">
+      <thead>
+        <tr>
+          <th style="width:20%;" contenteditable="true" spellcheck="false">플랫폼</th>
+          <th style="width:14%;" contenteditable="true" spellcheck="false">전주말 (11-20)</th>
+          <th style="width:14%;" contenteditable="true" spellcheck="false">금주말 (11-27)</th>
+          <th style="width:17%;" contenteditable="true" spellcheck="false">전주 대비 증감</th>
+          <th style="width:17%;" contenteditable="true" spellcheck="false">금주 신규 / 판매</th>
+          <th style="width:18%;" contenteditable="true" spellcheck="false">주간 회전율 · 평균가</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td contenteditable="true" spellcheck="false">당근중고차 (추정)</td>
+          <td contenteditable="true" spellcheck="false">40,518</td>
+          <td class="num-bold" contenteditable="true" spellcheck="false">40,097</td>
+          <td class="" contenteditable="true" spellcheck="false">-421 (-1.0%)</td>
+          <td contenteditable="true" spellcheck="false">17,274 / 3,098</td>
+          <td contenteditable="true" spellcheck="false">7.7%  ·  1,608만</td>
+        </tr>
+        <tr>
+          <td contenteditable="true" spellcheck="false">엔카닷컴 (개인)</td>
+          <td contenteditable="true" spellcheck="false">2,533</td>
+          <td class="num-bold" contenteditable="true" spellcheck="false">2,567</td>
+          <td class="purple" contenteditable="true" spellcheck="false">+34 (+1.3%)</td>
+          <td contenteditable="true" spellcheck="false">397 / 363</td>
+          <td contenteditable="true" spellcheck="false">14.3%  ·  5,697만</td>
+        </tr>
+        <tr class="hl-row" data-hl="true">
+          <td contenteditable="true" spellcheck="false">케이카 (안심직거래)</td>
+          <td contenteditable="true" spellcheck="false">349</td>
+          <td class="purple" contenteditable="true" spellcheck="false">372</td>
+          <td class="purple" contenteditable="true" spellcheck="false">+23 (+6.6%)</td>
+          <td contenteditable="true" spellcheck="false">38 / 15</td>
+          <td contenteditable="true" spellcheck="false">4.1%  ·  2,655만</td>
+        </tr>
+        <tr>
+          <td contenteditable="true" spellcheck="false">KB차차차 (개인)</td>
+          <td contenteditable="true" spellcheck="false">39</td>
+          <td class="num-bold" contenteditable="true" spellcheck="false">55</td>
+          <td class="purple" contenteditable="true" spellcheck="false">+16 (+41.0%)</td>
+          <td contenteditable="true" spellcheck="false">37 / 21</td>
+          <td contenteditable="true" spellcheck="false">소규모  ·  2,604만</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="bar-block">
+      <div class="bar-caption" contenteditable="true" spellcheck="false" data-key="s1_bar_cap">케이카 금주 매물 가격대 비중 (SUV 39% · 국산 65% 중심)</div>
+      <div class="prop-bar" id="barS1">
+        <div class="prop-seg" data-pct="50.3" data-bg="52525B" data-fg="FFFFFF" style="width:50.3%;background:var(--dark-bar);color:#fff;" contenteditable="true" spellcheck="false">2천만 미만 50.3%</div>
+        <div class="prop-seg" data-pct="14.8" data-bg="432078" data-fg="FFFFFF" style="width:14.8%;background:var(--purple);color:#fff;" contenteditable="true" spellcheck="false">2~3천만 14.8%</div>
+        <div class="prop-seg" data-pct="34.9" data-bg="DCDCE1" data-fg="111113" style="width:34.9%;background:var(--bar-light);color:var(--black);" contenteditable="true" spellcheck="false">3천만 이상 34.9%</div>
+      </div>
+    </div>
+    <div class="takeaway-pill" contenteditable="true" spellcheck="false" data-key="s1_pill">케이카는 매물 순증세가 안정적이나, 주간 회전율(4.1%)이 엔카(14.3%)보다 낮아 판매 전환 가속이 필요합니다.</div>
+    <div class="footer">
+      <span contenteditable="true" spellcheck="false" data-key="s1_foot">자료: 4대 중고차 플랫폼 일별 트래커 (전주말 11-20 vs 금주말 11-27, 금주 실적은 11-21~11-27 합산 기준)</span>
+      <span class="page-num" contenteditable="true" spellcheck="false" data-key="s1_pg">01 / 04</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide" id="slide2">
+    <div class="top-meta-row">
+      <span class="eyebrow" contenteditable="true" spellcheck="false" data-key="s2_eyebrow">중고차 직거래 위클리  |  업체별 트렌드</span>
+      <span class="brand-tag" contenteditable="true" spellcheck="false" data-key="s2_brand"><strong>K Car</strong> 위클리 경쟁사 트래킹 (11월 4주)</span>
+    </div>
+    <div class="header-area">
+      <h1 class="slide-title" contenteditable="true" spellcheck="false" data-key="s2_title">케이카·엔카는 재고 우상향, 일평균 판매는 4개사 모두 둔화</h1>
+      <p class="slide-sub" contenteditable="true" spellcheck="false" data-key="s2_sub">당근은 금주 일평균 신규 유입이 25% 늘었지만, 동절기 진입으로 시장 전반의 소진 속도는 느려졌습니다.</p>
+    </div>
+    <div class="chart-legend">
+      <span><i class="lg-line" style="background:var(--prior-line);"></i>전주 추이</span>
+      <span style="color:var(--purple);font-weight:700;"><i class="lg-line" style="background:var(--purple);"></i>금주 추이</span>
+    </div>
+    <div class="trend-grid" id="gridS2">
+      <div class="trend-card focal" data-focal="true">
+        <div class="tc-head">
+          <span class="tc-name" contenteditable="true" spellcheck="false" data-key="s2_c1_name">케이카 (안심직거래)</span>
+          <span class="tc-wow " contenteditable="true" spellcheck="false" data-key="s2_c1_wow">전주비 +6.6% (+23대)</span>
+        </div>
+        <svg class="tc-plot" data-series="340,342,343,344,349,353,357,360,367,370,375,372" data-split="4" data-start="11-16" data-mid="11-20(전주)" data-end="11-27(금주)"></svg>
+        <div class="tc-foot" contenteditable="true" spellcheck="false" data-key="s2_c1_foot">일평균 신규 6.5→5.4대  ·  판매 4.3→2.1대  ·  평균가 2,543→2,655만</div>
+      </div>
+      <div class="trend-card" data-focal="false">
+        <div class="tc-head">
+          <span class="tc-name" contenteditable="true" spellcheck="false" data-key="s2_c2_name">당근중고차 (추정)</span>
+          <span class="tc-wow neg" contenteditable="true" spellcheck="false" data-key="s2_c2_wow">전주비 -1.0% (-421대)</span>
+        </div>
+        <svg class="tc-plot" data-series="37508,37829,37857,40364,40518,40451,40124,40288,39856,39964,39869,40097" data-split="4" data-start="11-16" data-mid="11-20(전주)" data-end="11-27(금주)"></svg>
+        <div class="tc-foot" contenteditable="true" spellcheck="false" data-key="s2_c2_foot">일평균 신규 1,976→2,468대  ·  판매 561→443대  ·  평균가 1,604→1,608만</div>
+      </div>
+      <div class="trend-card" data-focal="false">
+        <div class="tc-head">
+          <span class="tc-name" contenteditable="true" spellcheck="false" data-key="s2_c3_name">엔카닷컴 (개인)</span>
+          <span class="tc-wow " contenteditable="true" spellcheck="false" data-key="s2_c3_wow">전주비 +1.3% (+34대)</span>
+        </div>
+        <svg class="tc-plot" data-series="2534,2512,2502,2527,2533,2521,2519,2513,2527,2545,2551,2567" data-split="4" data-start="11-16" data-mid="11-20(전주)" data-end="11-27(금주)"></svg>
+        <div class="tc-foot" contenteditable="true" spellcheck="false" data-key="s2_c3_foot">일평균 신규 65.3→56.7대  ·  판매 65.5→51.9대  ·  평균가 5,715→5,697만</div>
+      </div>
+      <div class="trend-card" data-focal="false">
+        <div class="tc-head">
+          <span class="tc-name" contenteditable="true" spellcheck="false" data-key="s2_c4_name">KB차차차 (개인)</span>
+          <span class="tc-wow " contenteditable="true" spellcheck="false" data-key="s2_c4_wow">전주비 +41.0% (+16대)</span>
+        </div>
+        <svg class="tc-plot" data-series="32,32,5,18,39,39,39,38,49,38,47,55" data-split="4" data-start="11-16" data-mid="11-20(전주)" data-end="11-27(금주)"></svg>
+        <div class="tc-foot" contenteditable="true" spellcheck="false" data-key="s2_c4_foot">일평균 신규 10.3→5.3대  ·  판매 8.5→3.0대  ·  평균가 3,241→2,604만</div>
+      </div>
+    </div>
+    <div class="summary-strip" contenteditable="true" spellcheck="false" data-key="s2_strip">주간 핵심 변화  |  당근 유입 확대(일 1,976→2,468대)  ·  케이카 재고 순증(349→372대)  ·  엔카 주간 회전율 14.3%</div>
+    <div class="takeaway-pill" contenteditable="true" spellcheck="false" data-key="s2_pill">비수기 판매 둔화 구간에 진입해, 케이카 강세 차종인 중고가 SUV·전기차의 가격 경쟁력 관리가 중요합니다.</div>
+    <div class="footer">
+      <span contenteditable="true" spellcheck="false" data-key="s2_foot">자료: 업체별 일별 등록대수 추이 (회색선: 전주 ~11-20, 보라색선: 금주 11-20~11-27 · 하단은 전주→금주 일평균 비교)</span>
+      <span class="page-num" contenteditable="true" spellcheck="false" data-key="s2_pg">02 / 04</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 -->
+  <section class="slide" id="slide3">
+    <div class="top-meta-row">
+      <span class="eyebrow" contenteditable="true" spellcheck="false" data-key="s3_eyebrow">오토바이(바이크) 위클리  |  주간 실적 요약</span>
+      <span class="brand-tag" contenteditable="true" spellcheck="false" data-key="s3_brand"><strong>K Car</strong> 위클리 경쟁사 트래킹 (11월 4주)</span>
+    </div>
+    <div class="header-area">
+      <h1 class="slide-title" contenteditable="true" spellcheck="false" data-key="s3_title">바이크 금주 3.05만 대, 주간 판매 74%가 당근·바튜매에 집중</h1>
+      <p class="slide-sub" contenteditable="true" spellcheck="false" data-key="s3_sub">파쏘·라이트바겐은 재고가 늘었고, 바튜매는 시즌오프 영향으로 활성 매물이 3.2% 줄었습니다.</p>
+    </div>
+    <div class="kpi-row">
+      <div class="hero-card">
+        <div class="hero-label" contenteditable="true" spellcheck="false" data-key="s3_h_lbl">금주 4개사 합산 판매 중 C2C 직거래 비중</div>
+        <div class="hero-num" contenteditable="true" spellcheck="false" data-key="s3_h_num">73.8%</div>
+        <div class="hero-sub" contenteditable="true" spellcheck="false" data-key="s3_h_sub">금주 3,875대 소진  (당근 2,462 · 바튜매 1,413)</div>
+        <div class="hero-cap" contenteditable="true" spellcheck="false" data-key="s3_h_cap">4개사 주간 전체 판매 5,250대 중 개인 직거래가 압도</div>
+      </div>
+      <div class="side-kpis">
+        <div class="side-kpi">
+          <div class="side-label" contenteditable="true" spellcheck="false" data-key="s3_k1_lbl">4대 플랫폼 합산 재고 (11-27)</div>
+          <div class="side-num" contenteditable="true" spellcheck="false" data-key="s3_k1_num">30,461대</div>
+          <div class="side-cap" contenteditable="true" spellcheck="false" data-key="s3_k1_cap">전주말(30,338대) 대비 +0.4% (+123대)</div>
+        </div>
+        <div class="side-divider"></div>
+        <div class="side-kpi">
+          <div class="side-label" contenteditable="true" spellcheck="false" data-key="s3_k2_lbl">300cc 이상 고배기량 매물 비중 (11-27)</div>
+          <div class="side-num" contenteditable="true" spellcheck="false" data-key="s3_k2_num">68.2%</div>
+          <div class="side-cap" contenteditable="true" spellcheck="false" data-key="s3_k2_cap">20,762대  ·  평균가 733~1,328만 원 (인증매물 공백)</div>
+        </div>
+      </div>
+    </div>
+    <table class="clean-table bike" id="tableS3">
+      <thead>
+        <tr>
+          <th style="width:19%;" contenteditable="true" spellcheck="false">플랫폼</th>
+          <th style="width:14%;" contenteditable="true" spellcheck="false">전주말 (11-20)</th>
+          <th style="width:14%;" contenteditable="true" spellcheck="false">금주말 (11-27)</th>
+          <th style="width:17%;" contenteditable="true" spellcheck="false">전주 대비 증감</th>
+          <th style="width:18%;" contenteditable="true" spellcheck="false">금주 신규 / 판매</th>
+          <th style="width:18%;" contenteditable="true" spellcheck="false">주간 회전율 · 평균가</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td contenteditable="true" spellcheck="false">파쏘 바이크</td>
+          <td contenteditable="true" spellcheck="false">10,153</td>
+          <td class="num-bold" contenteditable="true" spellcheck="false">10,244</td>
+          <td class="purple" contenteditable="true" spellcheck="false">+91 (+0.9%)</td>
+          <td contenteditable="true" spellcheck="false">554 / 463</td>
+          <td contenteditable="true" spellcheck="false">4.5%  ·  1,328만</td>
+        </tr>
+        <tr>
+          <td contenteditable="true" spellcheck="false">라이트바겐</td>
+          <td contenteditable="true" spellcheck="false">8,728</td>
+          <td class="num-bold" contenteditable="true" spellcheck="false">8,856</td>
+          <td class="purple" contenteditable="true" spellcheck="false">+128 (+1.5%)</td>
+          <td contenteditable="true" spellcheck="false">1,040 / 912</td>
+          <td contenteditable="true" spellcheck="false">10.4%  ·  733만</td>
+        </tr>
+        <tr>
+          <td contenteditable="true" spellcheck="false">당근 바이크*</td>
+          <td contenteditable="true" spellcheck="false">6,193</td>
+          <td class="num-bold" contenteditable="true" spellcheck="false">6,265</td>
+          <td class="purple" contenteditable="true" spellcheck="false">+72 (+1.2%)</td>
+          <td contenteditable="true" spellcheck="false">2,534 / 2,462</td>
+          <td class="purple" contenteditable="true" spellcheck="false">38.2%  ·  1,077만</td>
+        </tr>
+        <tr>
+          <td contenteditable="true" spellcheck="false">바튜매 (30일)</td>
+          <td contenteditable="true" spellcheck="false">5,264</td>
+          <td class="num-bold" contenteditable="true" spellcheck="false">5,096</td>
+          <td class="" contenteditable="true" spellcheck="false">-168 (-3.2%)</td>
+          <td contenteditable="true" spellcheck="false">2,118 / 1,413</td>
+          <td class="purple" contenteditable="true" spellcheck="false">27.1%  ·  1,018만</td>
+        </tr>
+        <tr class="hl-row" data-hl="true">
+          <td contenteditable="true" spellcheck="false">케이카 (비교군)</td>
+          <td contenteditable="true" spellcheck="false">-</td>
+          <td contenteditable="true" spellcheck="false">-</td>
+          <td contenteditable="true" spellcheck="false">-</td>
+          <td contenteditable="true" spellcheck="false">-</td>
+          <td contenteditable="true" spellcheck="false">미운영 (진입 검토)</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="bar-block">
+      <div class="bar-caption" contenteditable="true" spellcheck="false" data-key="s3_bar_cap">금주 판매 소진량(5,250대) 채널 비중 (11-21~11-27)</div>
+      <div class="prop-bar" id="barS3">
+        <div class="prop-seg" data-pct="73.8" data-bg="432078" data-fg="FFFFFF" style="width:73.8%;background:var(--purple);color:#fff;" contenteditable="true" spellcheck="false">개인 직거래 (당근 46.9% · 바튜매 26.9%)  73.8%</div>
+        <div class="prop-seg" data-pct="26.2" data-bg="DCDCE1" data-fg="111113" style="width:26.2%;background:var(--bar-light);color:var(--black);" contenteditable="true" spellcheck="false">플랫폼·상사 26.2%</div>
+      </div>
+    </div>
+    <div class="takeaway-pill" contenteditable="true" spellcheck="false" data-key="s3_pill">상사 플랫폼(파쏘 회전율 4.5%)은 재고가 쌓이는 반면, 당근(38.2%)·바튜매(27.1%) 직거래만 빠르게 소진됩니다.</div>
+    <div class="footer">
+      <span contenteditable="true" spellcheck="false" data-key="s3_foot">자료: 5대 오토바이 플랫폼 일별 트래커 (전주말 11-20 vs 금주말 11-27, 금주 실적은 11-21~11-27 합산 · *당근 최소치)</span>
+      <span class="page-num" contenteditable="true" spellcheck="false" data-key="s3_pg">03 / 04</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 -->
+  <section class="slide" id="slide4">
+    <div class="top-meta-row">
+      <span class="eyebrow" contenteditable="true" spellcheck="false" data-key="s4_eyebrow">오토바이(바이크) 위클리  |  업체별 트렌드</span>
+      <span class="brand-tag" contenteditable="true" spellcheck="false" data-key="s4_brand"><strong>K Car</strong> 위클리 경쟁사 트래킹 (11월 4주)</span>
+    </div>
+    <div class="header-area">
+      <h1 class="slide-title" contenteditable="true" spellcheck="false" data-key="s4_title">당근은 주간 판매 2배 급증, 파쏘·바튜매는 거래 둔화</h1>
+      <p class="slide-sub" contenteditable="true" spellcheck="false" data-key="s4_sub">라이트바겐은 완만한 재고 순증이 이어졌고, 당근은 주 후반 대량 유입·소진으로 거래를 주도했습니다.</p>
+    </div>
+    <div class="chart-legend">
+      <span><i class="lg-line" style="background:var(--prior-line);"></i>전주 추이</span>
+      <span style="color:var(--purple);font-weight:700;"><i class="lg-line" style="background:var(--purple);"></i>금주 추이</span>
+    </div>
+    <div class="trend-grid" id="gridS4">
+      <div class="trend-card" data-focal="false">
+        <div class="tc-head">
+          <span class="tc-name" contenteditable="true" spellcheck="false" data-key="s4_c1_name">파쏘 바이크 (상사 위주)</span>
+          <span class="tc-wow " contenteditable="true" spellcheck="false" data-key="s4_c1_wow">전주비 +0.9% (+91대)</span>
+        </div>
+        <svg class="tc-plot" data-series="10110,10149,10163,10118,10153,10195,10193,10170,10219,10269,10320,10244" data-split="4" data-start="11-16" data-mid="11-20(전주)" data-end="11-27(금주)"></svg>
+        <div class="tc-foot" contenteditable="true" spellcheck="false" data-key="s4_c1_foot">일평균 신규 151→79대  ·  판매 141→66대  ·  평균가 1,225→1,328만</div>
+      </div>
+      <div class="trend-card" data-focal="false">
+        <div class="tc-head">
+          <span class="tc-name" contenteditable="true" spellcheck="false" data-key="s4_c2_name">라이트바겐 (정찰가 개인)</span>
+          <span class="tc-wow " contenteditable="true" spellcheck="false" data-key="s4_c2_wow">전주비 +1.5% (+128대)</span>
+        </div>
+        <svg class="tc-plot" data-series="8662,8681,8698,8716,8728,8740,8750,8766,8796,8809,8827,8856" data-split="4" data-start="11-16" data-mid="11-20(전주)" data-end="11-27(금주)"></svg>
+        <div class="tc-foot" contenteditable="true" spellcheck="false" data-key="s4_c2_foot">일평균 신규 157→149대  ·  판매 141→130대  ·  평균가 731→733만</div>
+      </div>
+      <div class="trend-card focal" data-focal="true">
+        <div class="tc-head">
+          <span class="tc-name" contenteditable="true" spellcheck="false" data-key="s4_c3_name">당근 바이크* (지역 직거래)</span>
+          <span class="tc-wow " contenteditable="true" spellcheck="false" data-key="s4_c3_wow">전주비 +1.2% (+72대)</span>
+        </div>
+        <svg class="tc-plot" data-series="0,6172,6365,6008,6193,6145,6478,6459,6412,6446,6948,6265" data-split="4" data-start="11-17" data-mid="11-20(전주)" data-end="11-27(금주)"></svg>
+        <div class="tc-foot" contenteditable="true" spellcheck="false" data-key="s4_c3_foot">일평균 신규 112→362대  ·  판매 176→352대  ·  평균가 1,106→1,077만</div>
+      </div>
+      <div class="trend-card" data-focal="false">
+        <div class="tc-head">
+          <span class="tc-name" contenteditable="true" spellcheck="false" data-key="s4_c4_name">바튜매 (30일 활성 카페)</span>
+          <span class="tc-wow neg" contenteditable="true" spellcheck="false" data-key="s4_c4_wow">전주비 -3.2% (-168대)</span>
+        </div>
+        <svg class="tc-plot" data-series="5237,5239,5253,5262,5264,5267,5224,5215,5265,5283,5167,5096" data-split="4" data-start="11-16" data-mid="11-20(전주)" data-end="11-27(금주)"></svg>
+        <div class="tc-foot" contenteditable="true" spellcheck="false" data-key="s4_c4_foot">일평균 신규 314→303대  ·  판매 231→202대  ·  평균가 1,015→1,018만</div>
+      </div>
+    </div>
+    <div class="summary-strip" contenteditable="true" spellcheck="false" data-key="s4_strip">주간 핵심 변화  |  당근 일평균 판매 176→352대  ·  라이트바겐 재고 8,728→8,856대  ·  파쏘 평균가 1,328만 원</div>
+    <div class="takeaway-pill" contenteditable="true" spellcheck="false" data-key="s4_pill">동절기에도 당근·라이트바겐 실수요는 견조하며, 케이카는 성수기 전 300cc 이상 검증 모델을 검토할 시점입니다.</div>
+    <div class="footer">
+      <span contenteditable="true" spellcheck="false" data-key="s4_foot">자료: 업체별 일별 등록대수 추이 (회색선: 전주 ~11-20, 보라색선: 금주 11-20~11-27 · *당근은 필터 통과 최소치)</span>
+      <span class="page-num" contenteditable="true" spellcheck="false" data-key="s4_pg">04 / 04</span>
+    </div>
+  </section>
+
+  <script>
+    const REPORT_ID = document.body.dataset.reportId || 'weekly_report';
+    const STORAGE_KEY = 'kcar_weekly_edits_' + REPORT_ID;
+    const FILE_TAG = '261127';
+
+    function renderAllCharts() {
+      document.querySelectorAll('svg.tc-plot').forEach(svg => {
+        const vals = svg.dataset.series.split(',').map(Number);
+        const friIdx = parseInt(svg.dataset.split || '4', 10);
+        const startLabel = svg.dataset.start || '';
+        const midLabel = svg.dataset.mid || '';
+        const endLabel = svg.dataset.end || '';
+
+        const W = 400, H = 136;
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        const px = 26, py = 22, pw = W - 88, ph = 78;
+
+        const valid = vals.map((v, i) => ({v, i})).filter(d => d.v > 0);
+        const minV = Math.min(...valid.map(d => d.v));
+        const maxV = Math.max(...valid.map(d => d.v));
+        const span = (maxV - minV) || Math.max(1, maxV * 0.05);
+        const getX = i => px + (i / Math.max(1, vals.length - 1)) * pw;
+        const getY = v => py + ph - ((v - minV) / span) * ph;
+
+        let html = '';
+        [0, 0.5, 1].forEach(t => {
+          const y = py + ph * t;
+          html += `<line x1="${px}" y1="${y}" x2="${px+pw}" y2="${y}" stroke="#E5E7EB" stroke-width="1"/>`;
+        });
+        if (friIdx >= 0 && friIdx < vals.length) {
+          const fx = getX(friIdx);
+          html += `<line x1="${fx}" y1="10" x2="${fx}" y2="${py+ph+3}" stroke="#D1D5DB" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+        }
+
+        for (let k = 0; k < valid.length - 1; k++) {
+          const a = valid[k], b = valid[k+1];
+          const isW2 = a.i >= friIdx;
+          html += `<line x1="${getX(a.i)}" y1="${getY(a.v)}" x2="${getX(b.i)}" y2="${getY(b.v)}" stroke="${isW2 ? '#432078' : '#9CA3AF'}" stroke-width="${isW2 ? 3 : 2}" stroke-linecap="round"/>`;
+        }
+
+        const first = valid[0], last = valid[valid.length - 1];
+        const fmt = n => n.toLocaleString();
+
+        html += `<circle cx="${getX(first.i)}" cy="${getY(first.v)}" r="3.5" fill="#9CA3AF"/>`;
+        const sy = getY(first.v) < py + 18 ? getY(first.v) + 15 : getY(first.v) - 8;
+        html += `<text x="${getX(first.i)}" y="${sy}" font-size="11" fill="#6B7280" font-weight="600">${fmt(first.v)}</text>`;
+
+        if (friIdx >= 0 && vals[friIdx] > 0) {
+          const fx = getX(friIdx);
+          html += `<circle cx="${fx}" cy="${getY(vals[friIdx])}" r="4" fill="#FFFFFF" stroke="#432078" stroke-width="2"/>`;
+          const my = getY(vals[friIdx]) < py + 20 ? getY(vals[friIdx]) + 16 : getY(vals[friIdx]) - 9;
+          html += `<rect x="${fx-22}" y="${my-10}" width="44" height="13" fill="#FFFFFF"/>`;
+          html += `<text x="${fx}" y="${my}" font-size="11" fill="#52525B" font-weight="700" text-anchor="middle">${fmt(vals[friIdx])}</text>`;
+          html += `<text x="${fx}" y="${py+ph+18}" font-size="10.5" fill="#6B7280" text-anchor="middle">${midLabel}</text>`;
+        }
+
+        html += `<circle cx="${getX(last.i)}" cy="${getY(last.v)}" r="4.5" fill="#432078"/>`;
+        const ey = Math.max(18, Math.min(py + ph + 2, getY(last.v) + 4));
+        html += `<text x="${getX(last.i) + 8}" y="${ey}" font-size="12" fill="#432078" font-weight="800">${fmt(last.v)}</text>`;
+
+        html += `<text x="${getX(first.i)}" y="${py+ph+18}" font-size="10.5" fill="#6B7280">${startLabel}</text>`;
+        html += `<text x="${getX(last.i)}" y="${py+ph+18}" font-size="10.5" fill="#432078" font-weight="700" text-anchor="middle">${endLabel}</text>`;
+
+        svg.innerHTML = html;
+      });
+    }
+
+    function initEditablePersistence() {
+      const editables = document.querySelectorAll('[contenteditable="true"]');
+      editables.forEach((el, idx) => {
+        if (!el.dataset.editId) el.dataset.editId = el.dataset.key || ('ed_' + idx);
+        el.dataset.origHtml = el.innerHTML;
+      });
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        let restoredCount = 0;
+        editables.forEach(el => {
+          const k = el.dataset.editId;
+          if (saved[k] !== undefined) {
+            el.innerHTML = saved[k];
+            restoredCount++;
+          }
+        });
+        if (restoredCount > 0) {
+          document.getElementById('saveStatus').textContent = '이전 수정내용 복원됨';
+        }
+      } catch (e) {}
+
+      document.addEventListener('input', e => {
+        const t = e.target;
+        if (t && t.isContentEditable) saveEditsToLocal();
+      });
+    }
+
+    function saveEditsToLocal() {
+      const data = {};
+      document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+        data[el.dataset.editId] = el.innerHTML;
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        const now = new Date();
+        document.getElementById('saveStatus').textContent = '자동 임시저장됨 (' + now.toTimeString().slice(0,8) + ')';
+      } catch (e) {}
+    }
+
+    function resetEdits() {
+      if (!confirm('수정한 텍스트를 모두 초기 자동생성 문구로 되돌리시겠습니까?')) return;
+      document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+        if (el.dataset.origHtml !== undefined) el.innerHTML = el.dataset.origHtml;
+      });
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('saveStatus').textContent = '원본으로 초기화됨';
+    }
+
+    function downloadEditedHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '직거래_바이크_위클리_보고서_4x3_' + FILE_TAG + '_수정본.html';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function pt(v) { return +(v / 72.0).toFixed(4); }
+    function txtOf(slideEl, sel) {
+      const el = slideEl.querySelector(sel);
+      return el ? el.innerText.replace(/\u00a0/g, ' ').trim() : '';
+    }
+
+    function addCommonSlideFrame(pptx, s, slideEl) {
+      const FONT = '맑은 고딕';
+      const eyebrow = txtOf(slideEl, '.eyebrow');
+      const brandFull = txtOf(slideEl, '.brand-tag');
+      const brandRest = brandFull.replace(/^K\s*Car\s*/i, '');
+      const title = txtOf(slideEl, '.slide-title');
+      const sub = txtOf(slideEl, '.slide-sub');
+      const pill = txtOf(slideEl, '.takeaway-pill');
+      const footSpans = slideEl.querySelectorAll('.footer span');
+      const source = footSpans[0] ? footSpans[0].innerText.trim() : '';
+      const pageNo = footSpans[1] ? footSpans[1].innerText.trim() : '';
+
+      s.addText(eyebrow, { x: pt(36), y: pt(18), w: pt(340), h: pt(14), fontFace: FONT, fontSize: 8.5, bold: true, color: '432078', valign: 'middle', margin: 0 });
+      s.addText([
+        { text: 'K Car  ', options: { color: 'B70F28', bold: true } },
+        { text: brandRest, options: { color: '6B7280', bold: true } }
+      ], { x: pt(440), y: pt(18), w: pt(244), h: pt(14), fontFace: FONT, fontSize: 8.2, align: 'right', valign: 'middle', margin: 0 });
+
+      s.addText(title, { x: pt(36), y: pt(34), w: pt(648), h: pt(28), fontFace: FONT, fontSize: 20.5, bold: true, color: '111113', valign: 'middle', margin: 0 });
+      s.addText(sub, { x: pt(36), y: pt(64), w: pt(648), h: pt(17), fontFace: FONT, fontSize: 10.8, bold: true, color: '27272A', valign: 'middle', margin: 0 });
+
+      s.addShape(pptx.ShapeType.roundRect, { x: pt(36), y: pt(460), w: pt(648), h: pt(31), rectRadius: 0.08, fill: { color: 'F4F4F6' } });
+      s.addText(pill, { x: pt(44), y: pt(460), w: pt(632), h: pt(31), fontFace: FONT, fontSize: 10.0, bold: true, color: '432078', align: 'center', valign: 'middle', margin: 0 });
+
+      s.addText(source, { x: pt(36), y: pt(504), w: pt(590), h: pt(16), fontFace: FONT, fontSize: 7.6, color: '82868E', valign: 'middle', margin: 0 });
+      s.addText(pageNo, { x: pt(630), y: pt(504), w: pt(54), h: pt(16), fontFace: FONT, fontSize: 8.2, color: '6B7280', align: 'right', valign: 'middle', margin: 0 });
+    }
+
+    function buildSummarySlide(pptx, slideEl, colWidthsPt, rowHPt, tableY) {
+      const FONT = '맑은 고딕';
+      const s = pptx.addSlide();
+      addCommonSlideFrame(pptx, s, slideEl);
+
+      s.addShape(pptx.ShapeType.rect, { x: pt(36), y: pt(94), w: pt(312), h: pt(116), fill: { color: 'F4F4F6' } });
+      s.addShape(pptx.ShapeType.rect, { x: pt(36), y: pt(94), w: pt(3.5), h: pt(116), fill: { color: '432078' } });
+      s.addText(txtOf(slideEl, '.hero-label'), { x: pt(54), y: pt(105), w: pt(280), h: pt(16), fontFace: FONT, fontSize: 10.0, bold: true, color: '111113', valign: 'middle', margin: 0 });
+      s.addText(txtOf(slideEl, '.hero-num'), { x: pt(54), y: pt(125), w: pt(280), h: pt(42), fontFace: FONT, fontSize: 32.0, bold: true, color: '432078', valign: 'middle', margin: 0 });
+      s.addText(txtOf(slideEl, '.hero-sub'), { x: pt(54), y: pt(170), w: pt(280), h: pt(16), fontFace: FONT, fontSize: 10.2, bold: true, color: '111113', valign: 'middle', margin: 0 });
+      s.addText(txtOf(slideEl, '.hero-cap'), { x: pt(54), y: pt(188), w: pt(280), h: pt(14), fontFace: FONT, fontSize: 8.5, color: '6B7280', valign: 'middle', margin: 0 });
+
+      const sideKpis = slideEl.querySelectorAll('.side-kpi');
+      if (sideKpis[0]) {
+        s.addText(txtOf(sideKpis[0], '.side-label'), { x: pt(376), y: pt(96), w: pt(308), h: pt(14), fontFace: FONT, fontSize: 9.0, color: '6B7280', valign: 'middle', margin: 0 });
+        s.addText(txtOf(sideKpis[0], '.side-num'), { x: pt(376), y: pt(112), w: pt(308), h: pt(26), fontFace: FONT, fontSize: 21.0, bold: true, color: '111113', valign: 'middle', margin: 0 });
+        s.addText(txtOf(sideKpis[0], '.side-cap'), { x: pt(376), y: pt(139), w: pt(308), h: pt(14), fontFace: FONT, fontSize: 8.8, color: '6B7280', valign: 'middle', margin: 0 });
+      }
+      s.addShape(pptx.ShapeType.rect, { x: pt(376), y: pt(156), w: pt(308), h: pt(0.6), fill: { color: 'E5E7EB' } });
+      if (sideKpis[1]) {
+        s.addText(txtOf(sideKpis[1], '.side-label'), { x: pt(376), y: pt(162), w: pt(308), h: pt(14), fontFace: FONT, fontSize: 9.0, color: '6B7280', valign: 'middle', margin: 0 });
+        s.addText(txtOf(sideKpis[1], '.side-num'), { x: pt(376), y: pt(178), w: pt(308), h: pt(26), fontFace: FONT, fontSize: 21.0, bold: true, color: '111113', valign: 'middle', margin: 0 });
+        s.addText(txtOf(sideKpis[1], '.side-cap'), { x: pt(376), y: pt(204), w: pt(308), h: pt(14), fontFace: FONT, fontSize: 8.8, color: '6B7280', valign: 'middle', margin: 0 });
+      }
+
+      const domTable = slideEl.querySelector('table.clean-table');
+      const pptRows = [];
+      const rowHeights = [];
+      domTable.querySelectorAll('tr').forEach((trEl, rIdx) => {
+        const isHead = rIdx === 0;
+        const isHl = trEl.classList.contains('hl-row');
+        rowHeights.push(pt(isHead ? 22 : rowHPt));
+        const cells = [];
+        const domCells = trEl.querySelectorAll('th, td');
+        domCells.forEach((cellEl, cIdx) => {
+          const text = cellEl.innerText.replace(/\u00a0/g, ' ').trim();
+          const isPurple = cellEl.classList.contains('purple') || (cIdx === 3 && text.startsWith('+'));
+          const isBold = isHead || isHl || cIdx === 0 || cIdx === 2 || isPurple;
+          const color = isHead ? '6B7280' : (isPurple ? '432078' : (cIdx === domCells.length - 1 && !isHl ? '27272A' : '111113'));
+          const fill = isHl ? 'F4F4F6' : 'FFFFFF';
+          const fSize = isHead ? 8.5 : (cIdx === domCells.length - 1 ? 8.9 : 9.6);
+          cells.push({
+            text,
+            options: {
+              fontFace: FONT,
+              fontSize: fSize,
+              bold: isBold,
+              color,
+              fill: { color: fill },
+              align: cIdx === 0 ? 'left' : 'right',
+              valign: 'middle',
+              margin: [2, cIdx === domCells.length - 1 ? 8 : 5, 2, cIdx === 0 ? 8 : 5],
+              border: [
+                { type: 'none' },
+                { type: 'none' },
+                { type: 'solid', pt: isHead ? 0.75 : 0.5, color: isHead ? 'D1D5DB' : 'E5E7EB' },
+                { type: 'none' }
+              ]
+            }
+          });
+        });
+        pptRows.push(cells);
+      });
+      s.addTable(pptRows, { x: pt(36), y: pt(tableY), w: pt(648), colW: colWidthsPt.map(pt), rowH: rowHeights });
+
+      s.addText(txtOf(slideEl, '.bar-caption'), { x: pt(36), y: pt(394), w: pt(500), h: pt(14), fontFace: FONT, fontSize: 8.5, color: '6B7280', valign: 'middle', margin: 0 });
+      let curX = 36.0;
+      const totalBarW = 648.0;
+      const segs = slideEl.querySelectorAll('.prop-seg');
+      segs.forEach((seg, idx) => {
+        const pct = parseFloat(seg.dataset.pct || '0');
+        const segW = idx === segs.length - 1 ? (36.0 + totalBarW - curX) : +(totalBarW * (pct / 100.0)).toFixed(2);
+        const bg = seg.dataset.bg || '432078';
+        const fg = seg.dataset.fg || 'FFFFFF';
+        s.addShape(pptx.ShapeType.rect, { x: pt(curX), y: pt(412), w: pt(segW), h: pt(22), fill: { color: bg } });
+        s.addText(seg.innerText.replace(/\u00a0/g, ' ').trim(), { x: pt(curX), y: pt(412), w: pt(segW), h: pt(22), fontFace: FONT, fontSize: 9.0, bold: true, color: fg, align: 'center', valign: 'middle', margin: 0 });
+        curX += segW;
+      });
+    }
+
+    function addPptLine(pptx, s, x1Pt, y1Pt, x2Pt, y2Pt, hexColor, widthPt, dashType) {
+      const x = Math.min(x1Pt, x2Pt);
+      const y = Math.min(y1Pt, y2Pt);
+      const w = Math.max(0.1, Math.abs(x2Pt - x1Pt));
+      const h = Math.max(0.01, Math.abs(y2Pt - y1Pt));
+      const opts = {
+        x: pt(x), y: pt(y), w: pt(w), h: pt(h),
+        flipV: y2Pt < y1Pt,
+        flipH: x2Pt < x1Pt,
+        line: { color: hexColor, width: widthPt }
+      };
+      if (dashType) opts.line.dashType = dashType;
+      s.addShape(pptx.ShapeType.line, opts);
+    }
+
+    function buildTrendSlide(pptx, slideEl) {
+      const FONT = '맑은 고딕';
+      const s = pptx.addSlide();
+      addCommonSlideFrame(pptx, s, slideEl);
+
+      addPptLine(pptx, s, 536, 86, 550, 86, '9CA3AF', 2.0);
+      s.addText('전주 추이', { x: pt(554), y: pt(79), w: pt(48), h: pt(14), fontFace: FONT, fontSize: 8.0, color: '6B7280', valign: 'middle', margin: 0 });
+      addPptLine(pptx, s, 610, 86, 624, 86, '432078', 2.4);
+      s.addText('금주 추이', { x: pt(628), y: pt(79), w: pt(56), h: pt(14), fontFace: FONT, fontSize: 8.0, bold: true, color: '432078', valign: 'middle', margin: 0 });
+
+      const cards = slideEl.querySelectorAll('.trend-card');
+      const coords = [
+        { cx: 36, cy: 96 },
+        { cx: 369, cy: 96 },
+        { cx: 36, cy: 264 },
+        { cx: 369, cy: 264 }
+      ];
+      cards.forEach((card, idx) => {
+        if (!coords[idx]) return;
+        const { cx, cy } = coords[idx];
+        const cw = 315, ch = 154;
+        const isFocal = card.dataset.focal === 'true';
+        const name = txtOf(card, '.tc-name');
+        const wow = txtOf(card, '.tc-wow');
+        const foot = txtOf(card, '.tc-foot');
+        const isPositive = isFocal || wow.includes('+');
+
+        s.addShape(pptx.ShapeType.rect, { x: pt(cx), y: pt(cy), w: pt(cw), h: pt(ch), fill: { color: 'F4F4F6' } });
+        if (isFocal) {
+          s.addShape(pptx.ShapeType.rect, { x: pt(cx), y: pt(cy), w: pt(3.5), h: pt(ch), fill: { color: '432078' } });
+        }
+
+        s.addText(name, { x: pt(cx + 14), y: pt(cy + 9), w: pt(160), h: pt(16), fontFace: FONT, fontSize: 10.5, bold: true, color: '111113', valign: 'middle', margin: 0 });
+        s.addText(wow, { x: pt(cx + 165), y: pt(cy + 9), w: pt(cw - 179), h: pt(16), fontFace: FONT, fontSize: 10.0, bold: true, color: isPositive ? '432078' : '52525B', align: 'right', valign: 'middle', margin: 0 });
+
+        const boxX = cx + 12, boxY = cy + 30, boxW = cw - 24, boxH = 98;
+        s.addShape(pptx.ShapeType.rect, { x: pt(boxX), y: pt(boxY), w: pt(boxW), h: pt(boxH), fill: { color: 'FFFFFF' }, line: { color: 'E5E7EB', width: 0.5 } });
+
+        const svg = card.querySelector('svg.tc-plot');
+        const vals = svg.dataset.series.split(',').map(Number);
+        const friIdx = parseInt(svg.dataset.split || '4', 10);
+        const startLbl = svg.dataset.start || '';
+        const midLbl = svg.dataset.mid || '';
+        const endLbl = svg.dataset.end || '';
+
+        const px = boxX + 18, py = boxY + 18, pw = boxW - 60, ph = 54;
+        addPptLine(pptx, s, px, py, px + pw, py, 'E5E7EB', 0.4);
+        addPptLine(pptx, s, px, py + ph / 2, px + pw, py + ph / 2, 'E5E7EB', 0.4);
+        addPptLine(pptx, s, px, py + ph, px + pw, py + ph, 'E5E7EB', 0.5);
+
+        const valid = vals.map((v, i) => ({v, i})).filter(d => d.v > 0);
+        const minV = Math.min(...valid.map(d => d.v));
+        const maxV = Math.max(...valid.map(d => d.v));
+        const span = (maxV - minV) || Math.max(1, maxV * 0.05);
+        const getX = i => px + (i / Math.max(1, vals.length - 1)) * pw;
+        const getY = v => py + ph - ((v - minV) / span) * ph;
+
+        if (friIdx >= 0 && friIdx < vals.length) {
+          addPptLine(pptx, s, getX(friIdx), boxY + 6, getX(friIdx), py + ph + 2, 'D1D5DB', 0.75, 'dash');
+        }
+
+        for (let k = 0; k < valid.length - 1; k++) {
+          const a = valid[k], b = valid[k + 1];
+          const isW2 = a.i >= friIdx;
+          addPptLine(pptx, s, getX(a.i), getY(a.v), getX(b.i), getY(b.v), isW2 ? '432078' : '9CA3AF', isW2 ? 2.2 : 1.5);
+        }
+
+        const first = valid[0], last = valid[valid.length - 1];
+        const r1 = 2.4, rMid = 2.8, rEnd = 3.2;
+        s.addShape(pptx.ShapeType.ellipse, { x: pt(getX(first.i) - r1), y: pt(getY(first.v) - r1), w: pt(r1 * 2), h: pt(r1 * 2), fill: { color: '9CA3AF' } });
+        const yOffStart = getY(first.v) < py + 15 ? 5 : -13;
+        s.addText(first.v.toLocaleString(), { x: pt(getX(first.i) - 10), y: pt(getY(first.v) + yOffStart), w: pt(42), h: pt(11), fontFace: FONT, fontSize: 7.4, color: '6B7280', valign: 'middle', margin: 0 });
+
+        if (friIdx > first.i && vals[friIdx] > 0) {
+          const fx = getX(friIdx), fy = getY(vals[friIdx]);
+          s.addShape(pptx.ShapeType.ellipse, { x: pt(fx - rMid), y: pt(fy - rMid), w: pt(rMid * 2), h: pt(rMid * 2), fill: { color: 'FFFFFF' }, line: { color: '432078', width: 1.0 } });
+          const yOffMid = fy < py + 16 ? 5 : -14;
+          s.addText(vals[friIdx].toLocaleString(), { x: pt(fx - 20), y: pt(fy + yOffMid), w: pt(40), h: pt(11), fontFace: FONT, fontSize: 7.6, bold: true, color: '52525B', fill: { color: 'FFFFFF' }, align: 'center', valign: 'middle', margin: 0 });
+          s.addText(midLbl, { x: pt(fx - 26), y: pt(py + ph + 4), w: pt(52), h: pt(11), fontFace: FONT, fontSize: 7.0, color: '6B7280', align: 'center', valign: 'middle', margin: 0 });
+        }
+
+        const lx = getX(last.i), ly = getY(last.v);
+        s.addShape(pptx.ShapeType.ellipse, { x: pt(lx - rEnd), y: pt(ly - rEnd), w: pt(rEnd * 2), h: pt(rEnd * 2), fill: { color: '432078' } });
+        const yEndClamped = Math.max(boxY + 6, Math.min(py + ph - 8, ly - 6));
+        s.addText(last.v.toLocaleString(), { x: pt(lx + 5), y: pt(yEndClamped), w: pt(40), h: pt(12), fontFace: FONT, fontSize: 8.2, bold: true, color: '432078', valign: 'middle', margin: 0 });
+
+        s.addText(startLbl, { x: pt(getX(first.i) - 6), y: pt(py + ph + 4), w: pt(36), h: pt(11), fontFace: FONT, fontSize: 7.0, color: '6B7280', valign: 'middle', margin: 0 });
+        s.addText(endLbl, { x: pt(lx - 20), y: pt(py + ph + 4), w: pt(54), h: pt(11), fontFace: FONT, fontSize: 7.2, bold: true, color: '432078', align: 'center', valign: 'middle', margin: 0 });
+
+        s.addText(foot, { x: pt(cx + 14), y: pt(cy + 133), w: pt(cw - 28), h: pt(16), fontFace: FONT, fontSize: 8.0, color: '27272A', valign: 'middle', margin: 0 });
+      });
+
+      s.addText(txtOf(slideEl, '.summary-strip'), { x: pt(36), y: pt(429), w: pt(648), h: pt(18), fontFace: FONT, fontSize: 8.8, bold: true, color: '27272A', valign: 'middle', margin: 0 });
+    }
+
+    async function exportToPptx() {
+      if (typeof PptxGenJS === 'undefined') {
+        alert('PPTX 변환 라이브러리를 불러오지 못했습니다. report_4x3 폴더 내 pptxgen.bundle.js 파일을 확인해 주세요.');
+        return;
+      }
+      const btn = document.getElementById('btnExportPpt');
+      const origText = btn.textContent;
+      btn.textContent = '⏳ PPT 생성 중...';
+      btn.disabled = true;
+      try {
+        const pptx = new PptxGenJS();
+        pptx.layout = 'LAYOUT_4x3';
+        pptx.author = 'K Car Weekly Competitor Tracker';
+        pptx.title = '직거래 & 바이크 위클리 경쟁사 트래킹 보고서 (' + FILE_TAG + ')';
+
+        buildSummarySlide(pptx, document.getElementById('slide1'), [124, 88, 88, 108, 114, 126], 30.0, 228);
+        buildTrendSlide(pptx, document.getElementById('slide2'));
+        buildSummarySlide(pptx, document.getElementById('slide3'), [118, 88, 88, 108, 116, 130], 26.0, 224);
+        buildTrendSlide(pptx, document.getElementById('slide4'));
+
+        await pptx.writeFile({ fileName: '직거래_바이크_위클리_보고서_4x3_' + FILE_TAG + '.pptx' });
+      } catch (err) {
+        alert('PPT 생성 중 오류가 발생했습니다: ' + err.message);
+      } finally {
+        btn.textContent = origText;
+        btn.disabled = false;
+      }
+    }
+
+    renderAllCharts();
+    initEditablePersistence();
+  </script>
+</body>
+</html>
