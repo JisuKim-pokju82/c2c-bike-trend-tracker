@@ -88,6 +88,10 @@ if ($newTree.sha -ne $baseTreeSha) {
     $refUpdateBody = @{ sha = $newCommit.sha; force = $false } | ConvertTo-Json -Compress
     Invoke-RestMethod -Uri "https://api.github.com/repos/$Owner/$Repo/git/refs/heads/main" -Headers $headers -Method Patch -ContentType "application/json" -Body $refUpdateBody | Out-Null
     Write-Host "Synced ($TodayDate) data & dashboard to GitHub ($($newCommit.sha))!" -ForegroundColor Green
+    try {
+        Invoke-RestMethod -Uri "https://api.github.com/repos/$Owner/$Repo/pages/builds" -Headers $headers -Method Post | Out-Null
+        Write-Host "Triggered GitHub Pages cloud rebuild!" -ForegroundColor Cyan
+    } catch {}
 }
 
     # 2. Ensure .github/workflows/daily_bike_tracker.yml is committed via Contents API PUT
