@@ -53,7 +53,8 @@ function Sync-CloudToLocal {
     foreach ($rel in @(
         "index.html", "competitor_trend.html", "competitor_trend.json", "competitor_trend.csv", "competitor_trend_data.js",
         "database/bike_daily_summary_db.csv", "database/bike_vehicle_master_db.csv", "database/db_manifest.json", "database/portfolio_by_date.json",
-        "raw_data/raw_bikes_$today.csv", "raw_data/raw_bikes_latest.csv"
+        "raw_data/raw_bikes_$today.csv", "raw_data/raw_bikes_latest.csv",
+        "report_4x3/weekly_report_latest.html"
     )) {
         try {
             $dest = Join-Path $WorkDir ($rel -replace '/', '\')
@@ -64,6 +65,37 @@ function Sync-CloudToLocal {
     }
 }
 
+function Merge-RemotePriorDaysToLocal {
+    try {
+        $remJson = Invoke-RestMethod -Uri "$baseRaw/competitor_trend.json?t=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())" -TimeoutSec 15
+        $locJsonPath = Join-Path $WorkDir "competitor_trend.json"
+        $locMap = @{}; $locList = @()
+        if (Test-Path $locJsonPath) {
+            $parsedLoc = [System.IO.File]::ReadAllText($locJsonPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+            foreach ($lr in $parsedLoc) {
+                if ($null -ne $lr -and $lr.date) { $dKey = [string]$lr.date; $locMap[$dKey] = $true; $locList += $lr }
+            }
+        }
+        $added = 0
+        foreach ($rr in $remJson) {
+            if ($null -ne $rr -and $rr.date -and ([string]$rr.date -lt $today) -and (-not $locMap.ContainsKey([string]$rr.date)) -and [int]$rr.daangnBikeCount -gt 0) {
+                $locList += $rr; $locMap[[string]$rr.date] = $true; $added++
+            }
+        }
+        if ($added -gt 0) {
+            $sorted = @($locList | Sort-Object -Property date)
+            [System.IO.File]::WriteAllText($locJsonPath, (ConvertTo-Json -InputObject $sorted -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
+            Write-SchedLog "Merged $added remote weekend/holiday record(s) into local bike competitor_trend.json."
+            foreach ($rel in @("competitor_trend.csv", "database/bike_daily_summary_db.csv", "database/portfolio_by_date.json", "database/db_manifest.json")) {
+                try {
+                    $dest = Join-Path $WorkDir ($rel -replace '/', '\')
+                    Invoke-WebRequest -Uri "$baseRaw/${rel}?t=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())" -OutFile $dest -UseBasicParsing -TimeoutSec 30
+                } catch {}
+            }
+        }
+    } catch {}
+}
+
 # 2. Check if GitHub Cloud already completed today's 09:00 AM update
 if (Test-CloudUpdatedToday) {
     Write-SchedLog "Cloud already updated complete 5-platform data for $today. Syncing fresh files to local folder..."
@@ -71,6 +103,7 @@ if (Test-CloudUpdatedToday) {
     Write-SchedLog "SUCCESS: Local folder synced with Cloud ($today)."
     exit 0
 }
+Merge-RemotePriorDaysToLocal
 
 # 3. If Cloud has not completed yet, trigger GitHub Cloud workflow_dispatch first (runs on fast ubuntu-latest)
 $ghExe = "C:\Program Files\GitHub CLI\gh.exe"

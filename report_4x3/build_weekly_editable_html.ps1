@@ -1,11 +1,55 @@
 ﻿$ErrorActionPreference = "Stop"
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
 
-$outDir = "C:\Users\KCAR24N20051\Desktop\바이크\report_4x3"
+$outDir = if ($PSScriptRoot) { $PSScriptRoot } else { "C:\Users\KCAR24N20051\Desktop\바이크\report_4x3" }
 New-Item -ItemType Directory -Path $outDir -Force | Out-Null
 
-$c2cCsvPath  = "C:\Users\KCAR24N20051\Desktop\당근\competitor_trend.csv"
-$c2cJsPath   = "C:\Users\KCAR24N20051\Desktop\당근\competitor_trend_data.js"
-$bikeCsvPath = "C:\Users\KCAR24N20051\Desktop\바이크\competitor_trend.csv"
+$bikeRoot   = Split-Path -Parent $outDir
+$parentRoot = Split-Path -Parent $bikeRoot
+$c2cLocalDir = if ($parentRoot) { Join-Path $parentRoot "당근" } else { "" }
+
+$tmpDir = if ($env:TEMP) { $env:TEMP } elseif ($env:TMPDIR) { $env:TMPDIR } else { "/tmp" }
+$tsBust = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+
+function Resolve-FreshestCsv([string]$localPath, [string]$remoteUrl, [string]$tmpName) {
+    $remoteTmp = Join-Path $tmpDir $tmpName
+    $hasLocal = ($localPath -and (Test-Path $localPath))
+    $hasRemote = $false
+    try {
+        Invoke-WebRequest -Uri "${remoteUrl}?t=${tsBust}" -OutFile $remoteTmp -UseBasicParsing -TimeoutSec 20
+        if ((Test-Path $remoteTmp) -and ((Get-Item $remoteTmp).Length -gt 200)) { $hasRemote = $true }
+    } catch {}
+
+    if ($hasLocal -and $hasRemote) {
+        try {
+            $locLast = (@(Import-Csv $localPath -Encoding UTF8))[-1].일자
+            $remLast = (@(Import-Csv $remoteTmp -Encoding UTF8))[-1].일자
+            if ([string]$remLast -gt [string]$locLast) { return $remoteTmp }
+        } catch {}
+        return $localPath
+    } elseif ($hasLocal) {
+        return $localPath
+    } elseif ($hasRemote) {
+        return $remoteTmp
+    }
+    throw "Required CSV not found locally ($localPath) or remotely ($remoteUrl)."
+}
+
+$localC2cCsv = if ($c2cLocalDir) { Join-Path $c2cLocalDir "competitor_trend.csv" } else { "" }
+$localC2cJs  = if ($c2cLocalDir) { Join-Path $c2cLocalDir "competitor_trend_data.js" } else { "" }
+$localBikeCsv = Join-Path $bikeRoot "competitor_trend.csv"
+
+$c2cCsvPath  = Resolve-FreshestCsv $localC2cCsv "https://raw.githubusercontent.com/JisuKim-pokju82/c2c-car-trend-tracker/main/competitor_trend.csv" "c2c_car_weekly_tmp.csv"
+$bikeCsvPath = Resolve-FreshestCsv $localBikeCsv "https://raw.githubusercontent.com/JisuKim-pokju82/c2c-bike-trend-tracker/main/competitor_trend.csv" "c2c_bike_weekly_tmp.csv"
+
+$c2cJsPath = $localC2cJs
+if (-not ($c2cJsPath -and (Test-Path $c2cJsPath)) -or ($c2cCsvPath -ne $localC2cCsv)) {
+    $tmpJs = Join-Path $tmpDir "c2c_car_weekly_tmp.js"
+    try {
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/JisuKim-pokju82/c2c-car-trend-tracker/main/competitor_trend_data.js?t=${tsBust}" -OutFile $tmpJs -UseBasicParsing -TimeoutSec 25
+        if (Test-Path $tmpJs) { $c2cJsPath = $tmpJs }
+    } catch {}
+}
 
 $c2cAll  = @(Import-Csv $c2cCsvPath -Encoding UTF8)
 $bikeAll = @(Import-Csv $bikeCsvPath -Encoding UTF8)
@@ -153,7 +197,7 @@ if ($stKcar.w2SoldAvg -lt $stKcar.w1SoldAvg -and $stEncar.w2SoldAvg -lt $stEncar
 } elseif ($stKcar.w2SoldAvg -gt $stKcar.w1SoldAvg -and $stEncar.w2SoldAvg -gt $stEncar.w1SoldAvg) {
     $s2Title = "전주 대비 유입·판매 동반 회복, 케이카는 재고·회전율 동시 개선"
     $s2Sub = ("케이카 일평균 판매가 {0:0.0}대에서 {1:0.0}대로 늘었고, 당근·엔카 개인도 거래량이 반등했습니다." -f $stKcar.w1SoldAvg, $stKcar.w2SoldAvg)
-    $s2Takeaway = ("케이카 주간 판매(21건)와 회전율({0:0.0}%)이 전주보다 개선됐으며, 신규 유입 확대 추세를 이어가야 합니다." -f $stKcar.w2Turn)
+    $s2Takeaway = ("케이카 주간 판매({0:N0}건)와 회전율({1:0.0}%)이 전주보다 개선됐으며, 신규 유입 확대 추세를 이어가야 합니다." -f $stKcar.w2Sold, $stKcar.w2Turn)
 } else {
     $s2Title = "케이카·엔카는 재고 우상향, 업체별 주간 판매 속도 차별화"
     $s2Sub = ("케이카는 {0:N0}대({1:+0.0;-0.0;0.0}%)로 늘었고, 일평균 판매는 {2:0.0}→{3:0.0}대를 기록했습니다." -f $stKcar.s2, $stKcar.pct, $stKcar.w1SoldAvg, $stKcar.w2SoldAvg)
