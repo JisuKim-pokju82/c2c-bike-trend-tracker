@@ -21,6 +21,10 @@ on:
         description: 'Run fast 15s Linux compatibility smoke test without writing files'
         required: false
         default: 'false'
+      build_weekly:
+        description: 'Force build 4x3 Weekly Executive HTML Report'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -49,12 +53,21 @@ jobs:
             pwsh -NoProfile -File "./collect_bike_trend.ps1"
           }
 
+      - name: Build Friday 4x3 Weekly Executive Report (Car + Bike)
+        shell: pwsh
+        run: |
+          $kstNow = [DateTimeOffset]::UtcNow.ToOffset([TimeSpan]::FromHours(9))
+          if ($kstNow.DayOfWeek -eq [DayOfWeek]::Friday -or "${{ github.event.inputs.build_weekly }}" -eq "true") {
+            Write-Host "Building Friday Weekly Executive HTML Report..."
+            pwsh -NoProfile -File "./report_4x3/build_weekly_editable_html.ps1"
+          }
+
       - name: Commit & Push Updated RAW Data & Dashboard Bundle
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html competitor_trend.html competitor_trend.json competitor_trend.csv competitor_trend_data.js snapshots/ raw_data/ database/
+          git add index.html competitor_trend.html competitor_trend.json competitor_trend.csv competitor_trend_data.js snapshots/ raw_data/ database/ report_4x3/
           git diff --staged --quiet
           if ($LASTEXITCODE -ne 0) {
             $dt = ([DateTimeOffset]::UtcNow.ToOffset([TimeSpan]::FromHours(9))).ToString("yyyy-MM-dd")
