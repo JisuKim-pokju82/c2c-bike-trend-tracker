@@ -262,5 +262,16 @@
     "reitwagenCount": 800,
     "passoCount": 793,
     "batumaeCount": 4494
+  },
+  {
+    "date": "2026-12-13",
+    "updatedAt": "2026-12-13 00:04:33",
+    "rawCsvPath": "raw_data/raw_bikes_2026-12-13.csv",
+    "daangnUrlPath": "raw_data/daangn_bike_urls_2026-12-13.csv",
+    "bikeCount": 10407,
+    "daangnCount": 4377,
+    "reitwagenCount": 800,
+    "passoCount": 792,
+    "batumaeCount": 4438
   }
 ]
