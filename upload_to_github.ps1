@@ -13,7 +13,7 @@ $headers = @{
 $Owner = "JisuKim-pokju82"
 $Repo  = "c2c-bike-trend-tracker"
 $WorkDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-if (-not $WorkDir) { $WorkDir = "c:\Users\KCAR24N20051\Desktop\바이크" }
+if (-not $WorkDir) { $WorkDir = "c:\Users\KCAR24N20051\Desktop\Antigravity\바이크" }
 $TodayDate = ([DateTimeOffset]::UtcNow.ToOffset([TimeSpan]::FromHours(9))).ToString("yyyy-MM-dd")
 
 # 1. Sync data, scripts, and dashboard HTML via Git Data API (fast multi-file commit, non-forced)

@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference = "Stop"
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
 
-$outDir = if ($PSScriptRoot) { $PSScriptRoot } else { "C:\Users\KCAR24N20051\Desktop\바이크\report_4x3" }
+$outDir = if ($PSScriptRoot) { $PSScriptRoot } else { "C:\Users\KCAR24N20051\Desktop\Antigravity\바이크\report_4x3" }
 New-Item -ItemType Directory -Path $outDir -Force | Out-Null
 
 $bikeRoot   = Split-Path -Parent $outDir

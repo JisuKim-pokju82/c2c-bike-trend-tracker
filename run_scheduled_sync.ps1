@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
 
 $WorkDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-if (-not $WorkDir) { $WorkDir = "c:\Users\KCAR24N20051\Desktop\바이크" }
+if (-not $WorkDir) { $WorkDir = "c:\Users\KCAR24N20051\Desktop\Antigravity\바이크" }
 Set-Location -LiteralPath $WorkDir
 
 $logDir = Join-Path $WorkDir "logs"

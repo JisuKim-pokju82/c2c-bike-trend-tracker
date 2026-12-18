@@ -4,7 +4,7 @@
 $ErrorActionPreference = 'Stop'
 $TaskName = "CompetitorBikeTrend_DailyCollector"
 $WorkDir  = Split-Path -Parent $MyInvocation.MyCommand.Path
-if (-not $WorkDir) { $WorkDir = "c:\Users\KCAR24N20051\Desktop\바이크" }
+if (-not $WorkDir) { $WorkDir = "c:\Users\KCAR24N20051\Desktop\Antigravity\바이크" }
 $VbsPath  = Join-Path $WorkDir "launch_hidden.vbs"
 
 $Action       = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "//B //NoLogo `"$VbsPath`"" -WorkingDirectory $WorkDir
